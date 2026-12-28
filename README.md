@@ -5,7 +5,7 @@ Project-Based Learning, Phase 2, EC353IA Principles of Digital Communication Sys
 
 **Team:** Adit Somvanshi, Trishir S Alva, Rushil Sachdeva. **Guide:** Dr. Jayanthi P N.
 
-**Links:** [Live dashboard](https://digital-stethoscope-alpha.vercel.app/) · [Google Drive folder](https://drive.google.com/drive/folders/1mqVCEZjuw7Hzn8t5-UcJJ3zuDznJ0tXO?usp=sharing)
+**Links:** [Links page](https://trishiralva.github.io/digital-stethoscope-rl-lms/) · [Live dashboard](https://trishiralva.github.io/digital-stethoscope-rl-lms/dashboard/) · [Google Drive folder](https://drive.google.com/drive/folders/1mqVCEZjuw7Hzn8t5-UcJJ3zuDznJ0tXO?usp=sharing)
 
 ## What it does
 
