@@ -1,11 +1,17 @@
 # RL-Based Step-Size Control for LMS Equalizer Convergence
 
+## Project links
+
+### 📁 [Google Drive folder](https://drive.google.com/drive/folders/1mqVCEZjuw7Hzn8t5-UcJJ3zuDznJ0tXO?usp=sharing)
+### 💻 [Source code (zip)](https://github.com/trishiralva/digital-stethoscope-rl-lms/raw/main/DCS_Project_Source_Code.zip)
+### 📈 [Live dashboard](https://digital-stethoscope-alpha.vercel.app/)
+
+## About
+
 Real-time on an STM32F407 digital stethoscope with ECG monitoring.
 Project-Based Learning, Phase 2, EC353IA Principles of Digital Communication Systems, Department of ECE, RV College of Engineering.
 
 **Team:** Adit Somvanshi, Trishir S Alva, Rushil Sachdeva. **Guide:** Dr. Jayanthi P N.
-
-**Links:** [Links page](https://trishiralva.github.io/digital-stethoscope-rl-lms/) · [Live dashboard](https://trishiralva.github.io/digital-stethoscope-rl-lms/dashboard/) · [Google Drive folder](https://drive.google.com/drive/folders/1mqVCEZjuw7Hzn8t5-UcJJ3zuDznJ0tXO?usp=sharing)
 
 ## What it does
 
