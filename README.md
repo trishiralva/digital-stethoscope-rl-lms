@@ -21,7 +21,7 @@ The board samples heart sound (MAX9814, PA0) and ECG (AD8232, PA1) at 500 Hz, fi
 | `dashboard` | Web dashboard (`index.html`) and how to run it |
 | `simulation` | Python LMS simulations and their plots |
 | `docs` | Report, presentation, A4 and A3 posters |
-| `design` | Schematic image, hardware photos, diagrams, screenshots, poster and report sources |
+| `assets` | Schematic image, hardware photos, diagrams, screenshots, poster and report sources |
 | `media` | Demo video |
 
 ## Quick start

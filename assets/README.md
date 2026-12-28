@@ -1,4 +1,4 @@
-# Design files
+# Images and document sources
 
 - `hardware`: KiCad schematic (image), block diagram and photos of the build
 - `diagrams`: system architecture, firmware flowchart, equalizer mechanism, band-pass response
