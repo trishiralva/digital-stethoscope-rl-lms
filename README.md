@@ -23,6 +23,7 @@ The board samples heart sound (MAX9814, PA0) and ECG (AD8232, PA1) at 500 Hz, fi
 | `docs` | Report, presentation, A4 and A3 posters |
 | `assets` | Schematic image, hardware photos, diagrams, screenshots, poster and report sources |
 | `media` | Demo video |
+| `DCS_Project_Source_Code.zip` | The `firmware`, `dashboard` and `simulation` folders in one download |
 
 ## Quick start
 
