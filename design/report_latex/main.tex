@@ -1,0 +1,783 @@
+% =====================================================================
+%  PBL Phase 2 Report -- Principles of Digital Communication Systems
+%  RL-Based Step-Size Control for LMS Equalizer Convergence
+%  Compile:  pdflatex main.tex  (run twice for contents and references)
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=1.1in,right=1.0in,top=1.0in,bottom=1.0in,headheight=15pt,headsep=14pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage[labelsep=colon]{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{eso-pic}
+\usepackage{tikz}
+\usepackage[ruled]{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{siunitx}
+\usepackage{microtype}
+\usepackage{indentfirst}
+\usepackage{etoolbox}
+\AtBeginEnvironment{tabular}{\setstretch{1.15}}
+\AtBeginEnvironment{tabularx}{\setstretch{1.15}}
+\AtBeginEnvironment{algorithmic}{\setstretch{1.2}}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+
+\graphicspath{{figures/}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setstretch{1.5}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\sisetup{detect-all}
+
+\newcommand{\runtitle}{RL-Based LMS Equalizer on an STM32F407 Digital Stethoscope}
+\newcommand{\acyear}{2026-27}
+
+% ------------------------------------------------------------- watermark
+\AddToShipoutPictureBG{%
+  \AtPageCenter{\makebox(0,0){\includegraphics[width=0.52\paperwidth]{rvce_watermark.png}}}}
+
+% framed page (cover, certificate, abstract)
+\newcommand{\pageframe}[1]{\AddToShipoutPictureFG*{\AtPageLowerLeft{\put(\LenToUnit{0.75in},\LenToUnit{0.75in}){%
+  \setlength{\fboxrule}{#1}\setlength{\fboxsep}{0pt}%
+  \fbox{\rule{0pt}{\dimexpr\paperheight-1.5in-2\fboxrule\relax}\rule{\dimexpr\paperwidth-1.5in-2\fboxrule\relax}{0pt}}}}}}
+
+% ------------------------------------------------------------- page styles
+\fancypagestyle{main}{%
+  \fancyhf{}
+  \fancyhead[C]{\small \runtitle}
+  \fancyfoot[L]{\small RV College of Engineering\textsuperscript{\textregistered}}
+  \fancyfoot[C]{\small \acyear}
+  \fancyfoot[R]{\small \thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0.4pt}}
+
+\fancypagestyle{front}{%
+  \fancyhf{}
+  \fancyfoot[C]{\small \thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0.4pt}}
+
+\fancypagestyle{divider}{%
+  \fancyhf{}
+  \fancyfoot[L]{\small Project Based Learning Report}
+  \fancyfoot[C]{\small \acyear}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}}
+
+\fancypagestyle{plain}{%  used by \chapter* pages (contents, lists)
+  \fancyhf{}
+  \fancyfoot[C]{\small \thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0.4pt}}
+
+% ------------------------------------------------------------- headings
+\titleformat{\chapter}[display]{\centering\bfseries\Large}{}{0pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{24pt}
+\titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
+
+% Chapter divider page + chapter opening, as in the departmental template
+\newcommand{\pblchapter}[2]{%
+  \clearpage
+  \thispagestyle{divider}
+  \refstepcounter{chapter}%
+  \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}#1}%
+  \addtocontents{lof}{\protect\addvspace{10pt}}%
+  \addtocontents{lot}{\protect\addvspace{10pt}}%
+  \vspace*{\fill}
+  \begin{flushright}
+    \hspace*{0.35\textwidth}\parbox{0.6\textwidth}{\raggedleft
+      {\fontsize{26}{32}\selectfont\color{gray!75}Chapter \thechapter}\\[18pt]
+      {\fontsize{22}{28}\selectfont #1}}
+  \end{flushright}
+  \vspace*{\fill}
+  \clearpage
+  \begin{center}
+    {\sffamily\bfseries\Large\color{gray!80}CHAPTER \thechapter}\\[10pt]
+    {\bfseries\LARGE\MakeUppercase{#1}}
+  \end{center}
+  \vspace{6pt}
+  \noindent #2\par\vspace{4pt}}
+
+% ------------------------------------------------------------- contents
+\renewcommand{\contentsname}{Contents}
+\renewcommand{\listfigurename}{List of Figures}
+\renewcommand{\listtablename}{List of Tables}
+\renewcommand{\cfttoctitlefont}{\hfill\Large\bfseries\MakeUppercase}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftloftitlefont}{\hfill\Large\bfseries\MakeUppercase}
+\renewcommand{\cftafterloftitle}{\hfill}
+\renewcommand{\cftlottitlefont}{\hfill\Large\bfseries\MakeUppercase}
+\renewcommand{\cftafterlottitle}{\hfill}
+\setlength{\cftbeforetoctitleskip}{10pt}
+\setlength{\cftaftertoctitleskip}{30pt}
+\setlength{\cftbeforeloftitleskip}{10pt}
+\setlength{\cftafterloftitleskip}{30pt}
+\setlength{\cftbeforelottitleskip}{10pt}
+\setlength{\cftafterlottitleskip}{30pt}
+\renewcommand{\cftchapfont}{\bfseries}
+\renewcommand{\cftchappagefont}{\bfseries}
+\setlength{\cftbeforechapskip}{10pt}
+\renewcommand{\cftfigpresnum}{}
+\setlength{\cftfignumwidth}{2.6em}
+\setlength{\cfttabnumwidth}{2.6em}
+
+\captionsetup[figure]{font=normalsize}
+\captionsetup[table]{font=normalsize,skip=6pt}
+\setlist[enumerate]{itemsep=2pt,topsep=4pt}
+\setlist[itemize]{itemsep=2pt,topsep=4pt}
+
+\begin{document}
+
+% =====================================================================
+%  COVER
+% =====================================================================
+\begin{titlepage}
+\pageframe{1.6pt}
+\vspace*{-0.3in}
+\noindent\hspace*{-0.15in}\includegraphics[width=0.98\textwidth]{rvce_header.png}
+
+\vspace{0.75in}
+\begin{center}
+\setstretch{1.35}
+{\LARGE\bfseries Reinforcement-Learning-Based Step-Size\\ Control for LMS Equalizer Convergence}\\[6pt]
+{\large\bfseries Real-Time Implementation on an STM32F407\\ Digital Stethoscope with ECG Monitoring}\\[22pt]
+{\large\itshape A Project Based Learning Report}\\
+{\itshape Principles of Digital Communication Systems (EC353IA)}\\[22pt]
+{\Large\bfseries Submitted by,}\\[8pt]
+\end{center}
+{\large
+\noindent Adit Somvanshi \hfill 1RV24EC011\\
+Trishir S Alva \hfill 1RV24EC255\\
+Rushil Sachdeva \hfill 1RV24EC259\par}
+\vspace{30pt}
+\begin{center}
+\setstretch{1.3}
+{\large\bfseries Under the guidance of}\\[4pt]
+{\bfseries Dr. Jayanthi P N}\\
+Assistant Professor\\
+Dept. of ECE\\
+RV College of Engineering\textsuperscript{\textregistered}\\[22pt]
+{\bfseries In partial fulfillment of the requirements for the degree of\\
+Bachelor of Engineering\\
+in Electronics and Communication Engineering}\\[16pt]
+{\large\bfseries \acyear}
+\end{center}
+\end{titlepage}
+
+% =====================================================================
+%  CERTIFICATE
+% =====================================================================
+\thispagestyle{empty}
+\pageframe{2.4pt}
+\vspace*{-0.45in}
+\begin{center}
+{\LARGE\bfseries RV College of Engineering\textsuperscript{\textregistered}, Bengaluru}\\[2pt]
+{\large\itshape (Autonomous institution affiliated to VTU, Belagavi)}\\[10pt]
+\includegraphics[width=1.25in]{rvce_seal.png}\\[8pt]
+{\LARGE\bfseries\underline{CERTIFICATE}}
+\end{center}
+\vspace{2pt}
+{\setstretch{1.5}\noindent
+Certified that the Project Based Learning work in \textbf{Principles of Digital Communication Systems (EC353IA)} titled \textbf{\textit{Reinforcement-Learning-Based Step-Size Control for LMS Equalizer Convergence: Real-Time Implementation on an STM32F407 Digital Stethoscope with ECG Monitoring}} is carried out by \textbf{Adit Somvanshi (1RV24EC011)}, \textbf{Trishir S Alva (1RV24EC255)} and \textbf{Rushil Sachdeva (1RV24EC259)} who are bonafide students of RV College of Engineering, Bengaluru, in partial fulfillment of the requirements for the degree of \textbf{Bachelor of Engineering} in \textbf{Electronics and Communication Engineering} during the year \acyear. It is certified that all corrections/suggestions indicated for the Internal Assessment have been incorporated in the project report deposited in the departmental library. The project report has been approved as it satisfies the academic requirements in respect of project work prescribed by the institution for the said degree.\par}
+
+\vspace{1.3in}
+\noindent
+\begin{minipage}[t]{0.45\textwidth}\centering\setstretch{1.1}
+Dr. Jayanthi P N\\ Guide
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\textwidth}\centering\setstretch{1.1}
+Dr. Ravish Aradhya H V\\ Head of the Department
+\end{minipage}
+
+\clearpage
+
+% =====================================================================
+%  FRONT MATTER
+% =====================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+\setcounter{tocdepth}{1}
+\thispagestyle{front}
+\pageframe{1.6pt}
+\begin{center}{\Large\bfseries ABSTRACT}\end{center}
+\vspace{6pt}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Phase 1 of this project showed in MATLAB and Simulink that a tabular Q-learning agent can choose the step size $\mu$ of an LMS equalizer at every symbol, and so remove the usual trade-off between fast convergence (large $\mu$) and low steady-state error (small $\mu$). Phase 2, reported here, moves the controller onto real hardware: a dual-channel digital stethoscope built around the STM32F407G-DISC1 board (ARM Cortex-M4F, \SI{168}{MHz}), with a MAX9814 microphone amplifier on PA0 for heart sounds and an AD8232 ECG front end on PA1.
+
+Both channels are sampled at \SI{500}{Hz} by a TIM3 hardware-timer interrupt. The heart sound is cleaned with a second-order Butterworth band-pass filter (20--\SI{100}{Hz}) and both channels pass through a Q-learning-tuned LMS canceller that removes 50/\SI{100}{Hz} mains hum. Heart rate is computed independently for the heart sound and the ECG from the autocorrelation of the beat envelope. The filtered heart sound is then sent over a digital link inside the firmware (8-bit PCM, PN scrambling, QPSK and a multipath channel with noise), followed by an 11-tap complex LMS equalizer whose step size is selected by the Q-learning agent.
+
+With the board connected, a Web Serial dashboard showed the bit error rate of the link falling from $1.0\times10^{-2}$ before the equalizer to $3.0\times10^{-6}$ after it, and live heart rates of 95--100\,BPM from the stethoscope and 96--99\,BPM from the ECG on the same subject. The channel is simulated inside the firmware. The dashboard also shows eye diagrams, counted bit errors, the 40-second average heart rate and a BER against $E_b/N_0$ test. A blank ST-LINK virtual COM port was traced, using the UM1472 user manual, to the board design and solved with native USB CDC. Two simulation extensions, a calibration-mode NLMS acoustic equalizer and an ECG-referenced enhancer, raise the heart-sound SNR from \SI{2.5}{dB} to \SI{5.1}{dB}.
+
+\clearpage
+\pagestyle{plain}
+\tableofcontents
+\clearpage
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\clearpage
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+
+% =====================================================================
+%  MAIN MATTER
+% =====================================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{main}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyhead[C]{\small \runtitle}
+  \fancyfoot[L]{\small RV College of Engineering\textsuperscript{\textregistered}}
+  \fancyfoot[C]{\small \acyear}
+  \fancyfoot[R]{\small \thepage}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\footrulewidth}{0.4pt}}
+
+% ---------------------------------------------------------------------
+\pblchapter{Introduction}{This chapter introduces the digital stethoscope with ECG monitoring and the reinforcement-learning-based LMS equalizer, and states the problem, objectives and scope of Phase~2 together with the literature on which the work is based.}
+
+\section{Introduction}
+Cardiovascular disease is a leading cause of death worldwide, and two of the simplest bedside tools for checking the heart are auscultation, i.e.\ listening to the heart sounds (phonocardiogram, PCG), and the electrocardiogram (ECG), which records the electrical activity that drives each beat. A digital stethoscope that records both signals together, filters them and estimates heart rate can make basic cardiac screening cheaper and easier to share.
+
+Once a heart sound is digitised it can also be transmitted. Any real digital link suffers from multipath and band-limiting that cause inter-symbol interference (ISI), which the receiver removes with an adaptive equalizer. The least-mean-squares (LMS) algorithm is the standard choice because it needs only a few multiplications per tap. This project combines both ideas on one low-cost microcontroller: the STM32F407 acquires and processes the heart sound and ECG, sends the heart sound over a digital QPSK link, and equalizes the link with an LMS filter whose step size is learnt by reinforcement learning (RL).
+
+\section{Background and Motivation}
+The convergence of an LMS equalizer is governed by its step size $\mu$. A large $\mu$ converges quickly but leaves a high steady-state error (misadjustment); a small $\mu$ gives a low error but converges slowly and tracks channel changes poorly~\cite{haykin}. A fixed $\mu$ is therefore always a compromise, and the best value changes with the channel and the noise level.
+
+In Phase~1 a tabular Q-learning agent was designed to choose $\mu$ at every symbol from a codebook of five values, observing the smoothed error power quantised into six levels. In MATLAB and Simulink, with QPSK over a three-tap ISI channel, the controller converged in about 65 symbols with an EVM of 9.9\%, using a Q-table of only $6\times5=30$ values. The motivation of Phase~2 is to show that the same controller runs in real time on an embedded processor, on live biomedical data, alongside the signal processing that a digital stethoscope already needs.
+
+\section{Problem Statement}
+A low-cost cardiac monitor must acquire weak, noisy heart-sound and ECG signals at a fixed sampling rate, remove mains hum and out-of-band noise, and estimate heart rate reliably. When the digitised heart sound is sent over a digital link, the receiver must also remove ISI with an equalizer whose fixed step size cannot be optimal for every channel. In addition, the existing stethoscope firmware streamed nothing to the PC because the ST-LINK virtual COM port (COM5) remained blank. The problem addressed is therefore \emph{to implement, on the STM32F407G-DISC1, a real-time dual-channel stethoscope and ECG system with timer-driven sampling, filtering and independent heart-rate estimation, and to run the Q-learning-controlled LMS equalizer on its digitised heart-sound stream, with a working serial link for visualisation.}
+
+\section{Objectives}
+\begin{enumerate}
+  \item To sample the MAX9814 heart-sound signal (PA0) and the AD8232 ECG (PA1) at \SI{500}{Hz} using a hardware timer.
+  \item To find why the ST-LINK port COM5 stays blank and to set up a reliable link to the PC.
+  \item To implement Butterworth band-pass filtering, ECG baseline removal, noise rejection and independent BPM estimation from heart sounds and ECG.
+  \item To cancel \SI{50}{Hz} mains hum on both channels with an adaptive LMS filter whose step size is chosen by Q-learning.
+  \item To port the 11-tap LMS equalizer and the Q-learning step-size controller to C and run them on a QPSK link that carries the live heart sound.
+  \item To visualise all signals in the Arduino Serial Plotter and in a browser dashboard, with the bit error rate and eye diagrams before and after equalization.
+\end{enumerate}
+
+\section{Scope of the Work}
+The work covers firmware for the STM32F407G-DISC1 written in the Arduino IDE (STM32duino core), the analog front end built in Phase~1, and PC-side visualisation. The ISI channel and its noise are generated inside the firmware, so the equalizer is tested on a simulated link that carries real heart-sound data; a physical wired or RF link is planned for the next phase. The prototype is an educational system and not a medical device.
+
+\section{Literature Survey}
+The surveyed works are discussed below in the same order in which they appear in the reference list.
+
+Le \emph{et al.}~\cite{le2026} use deep reinforcement learning to optimise the equalizer of a high-speed I/O link, showing that an RL agent can tune equalizer settings that are normally chosen by hand or by exhaustive search. This is the closest motivation for applying RL to equalizer adaptation.
+
+Choi \emph{et al.}~\cite{choi2023} apply deep RL to the design of a hybrid equalizer for high-bandwidth memory (HBM) modules and report better optimisation than random search and genetic algorithms.
+
+Ben-Itzhak \emph{et al.}~\cite{benitzhak2026} control an adaptive equalizer formed by a reconfigurable intelligent surface (RIS) with deep RL in real time, showing that RL can adapt equalization to a changing wireless channel.
+
+Casebeer \emph{et al.}~\cite{casebeer2022} propose Meta-AF, in which the update rule of an adaptive filter is itself learnt; it provides a foundation for replacing the fixed LMS step size with a learnt adaptation strategy.
+
+Haykin~\cite{haykin} gives the theory of LMS and NLMS adaptive filters, including the dependence of convergence speed and misadjustment on the step size that motivates this work.
+
+Finally, the board user manual UM1472~\cite{um1472} and the AD8232~\cite{ad8232} and MAX9814~\cite{max9814} datasheets define the board connections and the analog front ends used in the hardware. Table~\ref{tab:lit} summarises the survey.
+
+\begin{table}[H]
+\centering
+\caption{Summary of the literature survey}
+\label{tab:lit}
+\small
+\begin{tabular}{@{}l l L{3.6cm} L{4.6cm}@{}}
+\toprule
+Ref. & Work & Focus & Takeaway for this work\\
+\midrule
+\cite{le2026} & Le, 2026 & Deep RL for high-speed I/O equalizer & RL can tune equalizer parameters automatically\\
+\cite{choi2023} & Choi, 2023 & Deep RL hybrid equalizer for HBM & RL beats random and genetic search\\
+\cite{benitzhak2026} & Ben-Itzhak, 2026 & RIS equalizer with deep RL & RL adapts equalization to a time-varying channel\\
+\cite{casebeer2022} & Casebeer, 2022 & Meta-learned adaptive filters & Adaptation rules can be learnt\\
+\cite{haykin} & Haykin, 2014 & LMS / NLMS theory & Step size sets speed vs.\ misadjustment\\
+\cite{um1472}--\cite{max9814} & UM1472, datasheets & Board and sensors & Pin mapping, VCP routing, front-end limits\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Research gap.} The RL equalizer studies~\cite{le2026,choi2023,benitzhak2026} use deep networks on high-end platforms and in simulation, and none targets a low-power microcontroller or biomedical data. Phase~1 showed that a small tabular agent is sufficient in simulation. This work closes the gap by running the tabular controller in real time on a Cortex-M4 together with heart-sound and ECG processing, using only 120 bytes for the Q-table.
+
+% ---------------------------------------------------------------------
+\pblchapter{Methodology}{This chapter describes the Phase~2 system: the overall architecture, the hardware prototype, the pin mapping and serial-link investigation, the firmware and signal-processing pipeline, the RL-LMS equalizer and the visualisation tools.}
+
+\section{Overall Framework}
+Figure~\ref{fig:arch} shows the complete system. Both sensors are sampled by the 12-bit ADC at \SI{500}{Hz}. The heart sound is band-pass filtered and cleaned of mains hum, then converted to 8-bit PCM, scrambled and mapped to QPSK symbols. The symbols pass through a simulated multipath channel with noise and are recovered by the 11-tap complex LMS equalizer, whose step size $\mu(n)$ is chosen at every symbol by the Q-learning agent. Heart rate is computed separately for the heart sound and the ECG, and all signals are streamed to the PC over native USB.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{system_architecture.png}
+\caption{Phase 2 system on the STM32F407 (channel and noise simulated in firmware)}
+\label{fig:arch}
+\end{figure}
+
+\section{Hardware Prototype}
+The prototype built in Phase~1 is reused (Figures~\ref{fig:inside} and~\ref{fig:assembled}). A stethoscope diaphragm is coupled to the microphone of a MAX9814 amplifier module, and an AD8232 single-lead ECG module with three electrodes (RA, LA, RL) records the ECG. Both modules are powered from the \SI{3}{V} rail of the board and share its ground.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{hw_inside_enclosure.jpg}
+\caption{Inside the enclosure}\label{fig:inside}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{hw_assembled.jpg}
+\caption{Assembled unit with chest piece}\label{fig:assembled}
+\end{minipage}
+\end{figure}
+
+The front end follows the block diagram of Figure~\ref{fig:block} and the KiCad schematic of Figure~\ref{fig:kicad}. The heart-sound path uses a second-order RC low-pass filter ($R=\SI{1}{k\ohm}$, $C=\SI{1}{\micro F}$ per stage, $f_{-3\,\mathrm{dB}}\approx\SI{102}{Hz}$), biased to \SI{1.65}{V} so that the signal is centred in the ADC range, and a non-inverting op-amp stage with gain $A_v = 1 + \SI{100}{k\ohm}/\SI{1}{k\ohm} = 101$. The AD8232 output is connected directly to the ADC. Table~\ref{tab:hw} lists the main components.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{hw_block_diagram.png}
+\caption{Hardware block diagram}\label{fig:block}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{hw_kicad_schematic.png}
+\caption{KiCad schematic of the front end}\label{fig:kicad}
+\end{minipage}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Hardware components}
+\label{tab:hw}
+\small
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule
+Component & Role & Key specification\\
+\midrule
+STM32F407G-DISC1 & Acquisition, DSP, RL-LMS, USB & Cortex-M4F with FPU, \SI{168}{MHz}, 12-bit ADC\\
+MAX9814 module & Heart-sound amplifier & AGC, low-noise microphone bias\\
+Stethoscope chest piece & Acoustic pickup & Diaphragm coupled to the microphone\\
+AD8232 module & ECG front end & Single lead, 3 electrodes (RA, LA, RL)\\
+RC filter + op-amp & Anti-aliasing and gain & $f_{-3\,\mathrm{dB}}\approx\SI{102}{Hz}$, gain 101, \SI{1.65}{V} bias\\
+USB cables & Power/SWD and data & Mini-USB (ST-LINK), micro-USB (OTG FS)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Pin Mapping and Interfaces}
+Every pin was checked against the user manual UM1472~\cite{um1472} and the STM32duino variant files before the firmware was written (Table~\ref{tab:pins}). In the DISC1 variant the Arduino names A0 and A1 refer to PC2 and PC4, not PA0 and PA1, so the firmware reads the sensors with \texttt{analogRead(PA0)} and \texttt{analogRead(PA1)}. PA0 is also wired to the blue USER push-button, which must not be pressed during a measurement.
+
+\begin{table}[H]
+\centering
+\caption{Pin assignment on the STM32F407G-DISC1 (checked against UM1472)}
+\label{tab:pins}
+\small
+\begin{tabularx}{\textwidth}{@{}l l l Y@{}}
+\toprule
+Signal & Pin & Peripheral & Remarks\\
+\midrule
+MAX9814 OUT (heart sound) & PA0 & ADC1\_IN0 & Shared with USER button; use \texttt{analogRead(PA0)}\\
+AD8232 OUTPUT (ECG) & PA1 & ADC1\_IN1 & Use \texttt{analogRead(PA1)}; A1 is PC4\\
+Sampling clock & -- & TIM3 interrupt & \SI{500}{Hz}, replaces the \texttt{millis()} loop\\
+PC link & PA11/PA12 & USB OTG FS (CDC) & Micro-USB port, ``USB Serial Device''\\
+USART2 & PA2/PA3 & USART2 & Not connected to the ST-LINK VCP\\
+Programming & PA13/PA14 & SWD (ST-LINK) & Mini-USB, also powers the board\\
+Ground / supply & GND, 3V & -- & Both sensor modules share board GND\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Serial Link Investigation}
+At the start of Phase~2, Windows listed the ST-LINK virtual COM port as COM5 (Figure~\ref{fig:devmgr}) but the Serial Monitor and Plotter showed nothing (Figure~\ref{fig:blank}), and using \texttt{Serial2} produced an \emph{undefined reference} error at link time. The problem was debugged one hypothesis at a time; the findings are summarised in Table~\ref{tab:com5}.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{sw_device_manager.png}
+\caption{Device Manager (COM5 = ST-LINK, COM6 = native USB)}\label{fig:devmgr}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{sw_com5_blank_plotter.png}
+\caption{Serial Plotter on COM5 receives nothing}\label{fig:blank}
+\end{minipage}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Root cause of the blank COM5 port}
+\label{tab:com5}
+\small
+\begin{tabular}{@{}L{3.3cm} L{7.4cm} L{2.6cm}@{}}
+\toprule
+Question & Finding & Source\\
+\midrule
+Is the ST-LINK VCP wired to the F407? & No. The VCP pins of the ST-LINK MCU are not connected to any USART of the STM32F407; no solder bridge enables it. & UM1472 \S6.1.3\\
+Why was \texttt{Serial2} undefined? & The Feather F405 variant had been selected; it defines only \texttt{Serial3} (PB10/PB11). & STM32duino variant\\
+Hidden side effect & That variant assumes a \SI{12}{MHz} crystal; the DISC1 has \SI{8}{MHz}, so SYSCLK ran at \SI{112}{MHz} instead of \SI{168}{MHz}. & Variant clock setup\\
+Fix chosen & Select the DISC1 / Generic F407VGTx variant and stream over USB CDC on the micro-USB port; no soldering or adapter needed. & Stage 1 test sketch\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A minimal test sketch proved the link before any signal processing was added. It prints the clock tree (SYSCLK \SI{168}{MHz}, PCLK1 \SI{42}{MHz}, PCLK2 \SI{84}{MHz}), blinks the green LED at \SI{1}{Hz} as a timing check, lights the red LED if the clock is wrong and echoes every received character. All later firmware used the same settings: Generic F407VGTx (or STM32F407G-DISC1), U(S)ART support disabled because the generic variant maps its default UART to PA0/PA1, and USB support set to CDC.
+
+\section{Firmware and Signal-Processing Pipeline}
+Figure~\ref{fig:flow} shows the firmware flow. A TIM3 interrupt fires at \SI{500}{Hz}; the main loop then reads both ADC channels and runs the processing chain for that sample. Moving the sampling from a \texttt{millis()} loop to a hardware timer removed the jitter that earlier distorted the filters and the beat timing.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.56\textheight]{sw_firmware_flowchart.png}
+\caption{Firmware flowchart}
+\label{fig:flow}
+\end{figure}
+
+\noindent\textbf{Heart-sound channel (PA0).} The DC level is removed with a leaky average and the signal is filtered by a second-order Butterworth band-pass filter with cut-off frequencies of \SI{20}{Hz} and \SI{100}{Hz}, which keeps the S1 and S2 heart sounds and rejects breathing noise and hiss:
+\begin{equation}
+y(n) = 0.3547\,[x(n) - x(n-2)] + 1.0735\,y(n-1) - 0.2905\,y(n-2),
+\end{equation}
+i.e.\ $\mathbf{b}=[0.3547,\ 0,\ -0.3547]$ and $\mathbf{a}=[1,\ -1.0735,\ 0.2905]$ at $f_s=\SI{500}{Hz}$. Figure~\ref{fig:bpf} confirms \SI{-3}{dB} at both \SI{20}{Hz} and \SI{100}{Hz}. 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{bpf_response.png}
+\caption{Magnitude response of the heart-sound band-pass filter}
+\label{fig:bpf}
+\end{figure}
+
+\noindent\textbf{ECG channel (PA1).} Baseline wander is removed with a rolling DC average, the hum canceller removes mains interference and a first-order low-pass filter smooths the result.
+
+\noindent\textbf{Heart-rate estimation.} The first version of the firmware counted threshold crossings with a \SI{460}{ms} lockout. It read about half the true rate above roughly 130\,BPM, and it counted noise as beats when the stethoscope was lifted. It was replaced by an autocorrelation method, which runs separately on each channel. The largest of every five filtered samples is taken at \SI{100}{Hz}, rectified and smoothed into a beat envelope $v(k)$. For the ECG the slope is rectified instead of the signal, so that the QRS complex stands out from the T wave. The last \SI{6}{s} of the envelope, with its mean removed, are compared with a delayed copy:
+\begin{equation}
+\rho(L) = \frac{\sum_k v(k)\,v(k+L)}{\sqrt{\sum_k v^2(k)\,\sum_k v^2(k+L)}}, \qquad \mathrm{BPM} = \frac{6000}{L_0}, \qquad 33 \le L \le 150,
+\end{equation}
+where $L$ is the delay in \SI{10}{ms} steps (40--180\,BPM) and $L_0$ is the shortest delay whose peak reaches at least 62\% of the highest one, refined by parabolic interpolation. A reading is given only if the signal is strong enough and $\rho(L_0)\ge 0.36$. Clear beats ($\rho(L_0)\ge0.55$ and $\rho(2L_0)\ge0.30$) are accepted after about \SI{1}{s} of agreement, and weaker ones after about \SI{5}{s}. Short knocks are cut out before the comparison. If there is no regular beat, no number is shown. The delays are spread over many samples, three per \SI{2}{ms} tick, so the calculation does not disturb the sampling.
+
+\noindent\textbf{RL-tuned mains-hum canceller.} Interference at \SI{50}{Hz} and its \SI{100}{Hz} harmonic is removed by an adaptive sinusoid canceller with two weights per harmonic, driven by a renormalised reference phasor. Because the notch width grows with $\mu$, a separate Q-learning agent chooses $\mu$ from $\{0.0005, 0.001, 0.003, 0.008, 0.020\}$, capped at 0.02 so that heart-sound energy near \SI{50}{Hz} is preserved.
+
+\section{RL-LMS Equalizer on the STM32}
+Every filtered heart-sound sample is quantised to 8 bits, XOR-ed with a 16-bit PN scrambler and split into four QPSK symbols, so the link runs at $4\times500 = 2000$ symbols/s. The symbols pass through one of two simulated ISI channels, $\mathbf{h}_0=[0.28,\,0.88,\,0.34,\,-0.18]$ (moderate) or $\mathbf{h}_1=[0.45,\,0.70,\,-0.45,\,0.32]$ (severe), with added noise. The receiver is an 11-tap complex LMS equalizer with decision delay $\Delta=5$ that trains on 1200 known preamble symbols and then switches to decision-directed mode:
+\begin{equation}
+e(n) = d(n) - \mathbf{w}^{H}(n)\,\mathbf{x}(n), \qquad \mathbf{w}(n+1) = \mathbf{w}(n) + \mu(n)\,e^{*}(n)\,\mathbf{x}(n).
+\end{equation}
+The state of the Q-learning agent is the smoothed MSE $\bar{\varepsilon}(n) = 0.95\,\bar{\varepsilon}(n-1) + 0.05\,|e(n)|^2$ quantised into six levels (Table~\ref{tab:states}); the action is one of five step sizes (Table~\ref{tab:actions}). The reward and update are
+\begin{align}
+r(n) &= -\mathrm{MSE}_{\mathrm{dB}}(n) - 2\,\mu(n),\\
+Q(s,a) &\leftarrow Q(s,a) + \alpha\big[r + \gamma \max_{a'} Q(s',a') - Q(s,a)\big],
+\end{align}
+with $\alpha=0.15$ and $\gamma=0.90$. Actions are chosen $\varepsilon$-greedily, with $\varepsilon$ decaying from 0.20 by a factor of 0.9995 per symbol to a floor of 0.01. The $-2\mu$ term discourages a large step once the error is already low. The procedure is given in Algorithm~\ref{alg:rl} and the parameters in Table~\ref{tab:params}.
+
+Figure~\ref{fig:rlmech} shows how the two loops work together. The inner loop is the ordinary LMS equalizer: the filter output $y(n)$ is compared with the training or decided symbol $d(n)$, and the error $e(n)$ updates the 11 tap weights. The outer loop is the Q-learning controller: it smooths $|e(n)|^2$ into the MSE, maps the MSE to one of six states, scores the last step size with the reward $r(n)$, updates one entry of the Q-table and then picks the step size $\mu(n)$ for the next symbol, which is fed back into the LMS weight update.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{rl_equalizer_mechanism.png}
+\caption{Block diagram of the RL-based LMS equalizer: LMS loop (top) and Q-learning step-size loop (bottom)}
+\label{fig:rlmech}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{minipage}[t]{0.44\textwidth}\centering
+\caption{States of the Q-learning agent}\label{tab:states}
+\small
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}c c l@{}}
+\toprule
+State & Smoothed MSE & Regime\\
+\midrule
+6 & $\geq -5$ dB & Initial acquisition\\
+5 & $-10$ to $-5$ dB & Coarse convergence\\
+4 & $-15$ to $-10$ dB & Converging\\
+3 & $-20$ to $-15$ dB & Fine convergence\\
+2 & $-25$ to $-20$ dB & Near steady state\\
+1 & $< -25$ dB & Converged\\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.54\textwidth}\centering
+\caption{Action codebooks (step size $\mu$)}\label{tab:actions}
+\small
+\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+Action & 1 & 2 & 3 & 4 & 5\\
+\midrule
+Equalizer & 0.001 & 0.003 & 0.008 & 0.020 & 0.050\\
+Hum canc. & 0.0005 & 0.001 & 0.003 & 0.008 & 0.020\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\begin{algorithm}[H]
+\caption{Q-learning step-size control of the LMS equalizer (per symbol)}
+\label{alg:rl}
+\begin{algorithmic}[1]
+\State Initialise $\mathbf{w}$ (centre spike), $Q(s,a)=0$, $s=6$, $\varepsilon=0.20$
+\For{each received symbol $x(n)$}
+  \State $y(n) = \mathbf{w}^{H}\mathbf{x}(n)$
+  \If{$n < 1200$} \State $d(n) \gets$ known preamble symbol
+  \Else \State $d(n) \gets$ QPSK decision of $y(n)$
+  \EndIf
+  \State $e(n) = d(n) - y(n)$; update $\bar{\varepsilon}(n)$ and find state $s'$
+  \State $r = -\mathrm{MSE}_{\mathrm{dB}} - 2\mu$; \ $Q(s,a) \gets Q(s,a) + 0.15\,[r + 0.9\max Q(s',\cdot) - Q(s,a)]$
+  \State choose $a'$ $\varepsilon$-greedily; $\mu \gets$ codebook$[a']$; $\varepsilon \gets \max(0.01,\,0.9995\,\varepsilon)$
+  \State $\mathbf{w} \gets \mathbf{w} + \mu\,e^{*}(n)\,\mathbf{x}(n)$
+  \State descramble the decision, rebuild the 8-bit sample and count bit errors
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{table}[H]
+\centering
+\caption{Firmware parameters}
+\label{tab:params}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+Parameter & Value\\
+\midrule
+Sampling rate / ADC & \SI{500}{Hz} (TIM3 interrupt), 12-bit\\
+Heart-sound band-pass & 2nd-order Butterworth, 20--\SI{100}{Hz}\\
+Link & 8-bit PCM $\rightarrow$ 16-bit PN scrambler $\rightarrow$ QPSK, 2000 symbols/s\\
+Equalizer & 11 complex taps, $\Delta=5$, 1200 training symbols\\
+Q-learning & 6 states $\times$ 5 actions, $\alpha=0.15$, $\gamma=0.90$, $\varepsilon$: $0.20\rightarrow0.01$\\
+Q-table memory & 30 values (120 bytes) per agent\\
+Heart rate & autocorrelation of a \SI{6}{s} envelope at \SI{100}{Hz}, 40--180 BPM\\
+PC link & USB CDC, 100 plot lines/s (peak-preserving decimation by 5)\\
+Serial commands & R retrain, H switch channel, X/N equalizer off/on, 0--4 plot view\\
+Tools & Arduino IDE 2.3, STM32duino, STM32CubeProgrammer (SWD)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Real-Time Visualisation}
+Output is decimated from 500 to 100 lines per second while keeping the largest value of each group of five samples, so short heart-sound peaks are not lost and plotting does not disturb sampling. Five output views can be selected from the Serial Monitor: waveforms, QPSK symbols, BER and MSE, a dashboard stream and an all-in-one Serial Plotter view (default). The dashboard stream is read by a single-file HTML page through the Web Serial API. The same page is hosted at \url{https://digital-stethoscope-alpha.vercel.app/} and is laid out like a lab report. It shows:
+\begin{itemize}
+  \item the instantaneous and 40-second average BPM side by side for the stethoscope and the ECG, with the live signal level. The page works out the rate from the received waveform with the same autocorrelation method as the firmware. A weak stethoscope beat is marked ``$\approx$'' (low confidence), and ``--'' means that no repeating beat could be measured;
+  \item the heart-sound and ECG traces on ECG-paper grids;
+  \item the number of bits compared, the wrong bits and the BER before and after the equalizer. The firmware knows every bit that it sent, so errors are counted directly;
+  \item eye diagrams and constellations before and after the equalizer. The eyes are drawn from 48 consecutive received symbols at a time, joined with a raised-cosine pulse (roll-off 0.5);
+  \item a BER against $E_b/N_0$ test with a PRBS-15 sequence, which runs in the browser on a copy of the firmware's channel and equalizer;
+  \item the tap weights, step size, MSE and Q-table.
+\end{itemize}
+Buttons turn the equalizer off and on, retrain it, switch the channel, save \SI{20}{s} of data to a text file and play a recorded demo without the board.
+
+% ---------------------------------------------------------------------
+\pblchapter{Results and Discussion}{This chapter presents the equalizer results, the Serial Plotter and dashboard outputs, the live readings from the STM32F407 prototype and two LMS extensions studied in simulation, and compares Phase~2 with Phase~1.}
+
+\noindent Three kinds of result are reported, and each caption says which one it is. \emph{Live board} results were read with the STM32F407 connected and the sensors on a subject. \emph{Recorded demo} results come from the firmware's processing code run on a PC with simulated sensor signals. \emph{Browser simulation} is the BER test that runs inside the dashboard page. In all three the ISI channel and noise are simulated in software.
+
+\section{Equalization and Bit Error Rate}
+Figure~\ref{fig:ba} summarises the link results obtained by running the firmware's processing code on a PC with simulated sensor signals. Before equalization the ISI spreads the received QPSK points into a grid of clusters; after RL-LMS equalization they collapse into four tight clusters around the ideal points. The heart sound recovered after equalization (green) follows the transmitted signal (black), while the unequalized output (red) shows large spikes caused by wrong bit decisions. The smoothed MSE falls below about \SI{-10}{dB} within one second, and the bit error rate drops from 10,864\,ppm before equalization to 21\,ppm after it, an improvement of about 500 times. The live board shows the same behaviour (Section~\ref{sec:live}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{sw_before_after_equalization.png}
+\caption[Before vs.\ after RL-LMS equalization]{Before vs.\ after RL-LMS equalization: constellation, heart-sound waveform, MSE and BER (firmware code run on a PC, simulated sensors)}
+\label{fig:ba}
+\end{figure}
+
+\section{Serial Plotter Output}
+Figure~\ref{fig:plotter} shows the default all-in-one view. From top to bottom the lanes show the received signal before equalization (red), the signal after RL-LMS equalization (green), the original stethoscope signal (black) and the ECG (blue), followed by both BPM values (labelled Steth\_BPM and ECG\_BPM), the MSE in dB and $\mu\times1000$. The green trace follows the original closely, while the red trace shows the ISI that the equalizer removes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{sw_serial_plotter.png}
+\caption{Serial Plotter view with all signals (mode 4, simulated sensors)}
+\label{fig:plotter}
+\end{figure}
+
+\section{Equalizer Dashboard}
+Figure~\ref{fig:dash} shows the top of the dashboard while it plays the recorded demo, whose simulated heart beats at 72\,BPM. The page reads 72\,BPM from the stethoscope and 72--73\,BPM from the ECG, and the 40-second average is 72\,BPM for both. In the recording the stethoscope is lifted from 45 to \SI{53}{s}. The page then withdraws the firm stethoscope reading and shows only a low-confidence ``$\approx$'' value from the last \SI{10}{s}, while the ECG reading continues.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{sw_dashboard.png}
+\caption[Dashboard overview (recorded demo)]{Dashboard: heart rate, equalizer state, BER and heart signals (recorded demo, simulated sensors)}
+\label{fig:dash}
+\end{figure}
+
+\subsection{Eye Diagrams and Counted Bit Errors}
+Figure~\ref{fig:eyes} compares the eye diagrams for both channels. Before the equalizer, ISI adds extra levels and the eye is nearly or fully closed at the decision instant. After the equalizer the lines pass close to the two ideal levels ($\pm0.707$) and the eye is open. Table~\ref{tab:bits} gives the bit errors counted in the same recording. When no error is seen, the page reports the 95\% confidence limit $3/N$ for $N$ bits, because a finite test cannot prove a BER of zero.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{sw_eye_diagrams.png}
+\caption[Eye diagrams before and after equalization]{Eye diagrams before and after equalization on both channels (recorded demo)}
+\label{fig:eyes}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Bit errors counted in the recorded demo}
+\label{tab:bits}
+\small
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Channel & Bits & \multicolumn{2}{c}{Before equalizer} & \multicolumn{2}{c}{After equalizer}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+ & compared & wrong bits & BER & wrong bits & BER\\
+\midrule
+Moderate ISI & 78,976 & 827 & $1.0\times10^{-2}$ & 1 & $1.3\times10^{-5}$\\
+Severe ISI, retrained & 64,576 & 8,246 & $1.3\times10^{-1}$ & 0 & $<4.6\times10^{-5}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{BER against \texorpdfstring{$E_b/N_0$}{Eb/N0}}
+Figure~\ref{fig:curve} shows the known-sequence test on the moderate channel. Without the equalizer the BER flattens near $10^{-2}$, because the errors come from ISI and not from noise. With the equalizer it keeps falling, from $1.9\times10^{-2}$ at \SI{10}{dB} to $4.0\times10^{-5}$ at \SI{20}{dB}. Below about \SI{4}{dB} noise dominates and the equalizer gives little or no gain. The equalized curve stays to the right of the ISI-free QPSK curve, since a linear equalizer also amplifies noise.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{sw_ber_curve.png}
+\caption[BER against $E_b/N_0$ (browser simulation)]{BER against $E_b/N_0$, moderate ISI, PRBS-15 (browser simulation, not the board)}
+\label{fig:curve}
+\end{figure}
+
+\subsection{Adaptation and the Learnt Q-Table}
+Figure~\ref{fig:timeline} follows the equalizer through a channel change. At \SI{20}{s} the channel is switched from moderate to severe. The MSE jumps and then settles near \SI{-14}{dB}, but the equalizer has locked onto a wrong solution in decision-directed mode: about half of the output bits are wrong ($\mathrm{BER}\approx0.5$). A low MSE alone therefore does not prove that the link works, which is why the dashboard counts bit errors. Retraining at \SI{28}{s} with the known symbols fixes it, the MSE settles near \SI{-23}{dB} and no further bit errors are seen.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{sw_recording_timeline.png}
+\caption[BER, MSE and step size during a channel switch and a retrain]{BER, MSE and step size during a channel switch and a retrain (plotted from the recorded demo)}
+\label{fig:timeline}
+\end{figure}
+
+Figure~\ref{fig:qtable} shows the Q-table at \SI{45}{s} of the recording. Each row is a smoothed-MSE state and each column a step size; the outlined cell is in use at that moment. Below \SI{-25}{dB} and between $-20$ and \SI{-15}{dB} the highest value belongs to the smallest step $\mu=0.001$, which gives the lowest steady-state error. Above \SI{-5}{dB} it belongs to the largest step $\mu=0.05$, for fast acquisition. In the $-25$ to \SI{-20}{dB} state, where the equalizer spends most of its time, all five values are about 225, so the choice there has little effect. The complete policy occupies only 30 values (120 bytes).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{sw_q_table.png}
+\caption{Learnt Q-table for the equalizer step size (recorded demo, severe ISI)}
+\label{fig:qtable}
+\end{figure}
+
+\section{Live Results from the Board}\label{sec:live}
+Figure~\ref{fig:live} shows the dashboard connected to the STM32F407 with the chest piece and the ECG electrodes on a subject. Over about four seconds of video the instantaneous rate was 95--100\,BPM from the stethoscope and 96--99\,BPM from the ECG, and the two values never differed by more than 2\,BPM in the frames that were read. The average was 91--92\,BPM on both channels; the stethoscope average covered only the first 15--19\,s of its 40-second window. The stethoscope rate does not use the ECG, so the two sensors support each other. The signal levels were about $\pm$90--115 counts for the heart sound and $\pm$720--940 counts for the ECG, and the page marked the stethoscope signal as weak for part of the time.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{sw_live_dashboard.jpg}
+\caption{Dashboard with the board connected (live board, 27 December 2026)}
+\label{fig:live}
+\end{figure}
+
+In the same view the firmware reported a BER of $1.0\times10^{-2}$ before the equalizer and $3.0\times10^{-6}$ after it. The board was still running the earlier sketch, which sends the BER but not the bit counts or the eye-diagram symbols, so the eye diagrams in this report come from the recorded demo.
+
+An earlier capture with the first beat detector (Figure~\ref{fig:traces}) gave 87\,BPM from the ECG but 64\,BPM from the stethoscope. The new detector showed no such gap in the live view above. It read simulated hearts from 45 to 170\,BPM correctly. It was also run on 58 real heart-sound recordings with ECG from the PhysioNet/CinC Challenge 2016 database~\cite{physionet}, using the firmware code on a PC: about 2--3\% of the displayed readings differed from the ECG rate by more than 12\%. The live readings have not yet been checked against a reference device.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{sw_live_traces.png}
+\caption{Earlier live ECG and microphone traces (first firmware version)}\label{fig:traces}
+\end{figure}
+
+\section{LMS Extensions (Simulation)}
+Two further uses of LMS for the stethoscope were studied in Python simulation. (A) In a calibration mode, a known test signal is played into the chest piece and an NLMS filter learns the inverse of the acoustic response; the weights are then frozen. Figure~\ref{fig:calib} shows the learning curve and that the cascade of channel and equalizer is flat (about \SI{0}{dB}) over the training band. (B) In an ECG-referenced enhancer, the R-peaks provide a beat clock and a beat-synchronous template of the heart sound is the desired signal of an NLMS filter. Figure~\ref{fig:ecgref} shows the heart-sound SNR improving from \SI{2.5}{dB} to \SI{5.1}{dB}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{sw_lms_calibration.png}
+\caption{(A) Calibration-mode NLMS equalizer: learning curve and frequency responses}
+\label{fig:calib}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{sw_lms_ecg_referenced.png}
+\caption{(B) ECG-referenced adaptive enhancement of the heart sound}
+\label{fig:ecgref}
+\end{figure}
+
+\section{Comparison with Phase 1}
+Table~\ref{tab:results} summarises the results and Table~\ref{tab:compare} compares Phase~2 with Phase~1. Both phases agree that the RL agent learns to use large steps for acquisition and small steps for steady state; Phase~2 shows that this holds on an embedded processor, in real time, on live biomedical data.
+
+\begin{table}[H]
+\centering
+\caption{Summary of Phase 2 results}
+\label{tab:results}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+Quantity & Result\\
+\midrule
+BER before $\rightarrow$ after, live board & $1.0\times10^{-2}\rightarrow$ \textbf{$3.0\times10^{-6}$}\\
+BER before $\rightarrow$ after, code on a PC & 10,864 ppm $\rightarrow$ 21 ppm\\
+MSE convergence (code on a PC) & below \SI{-10}{dB} within about \SI{1}{s}\\
+Stethoscope heart rate, live board & 95--100 BPM, average 91--92 BPM\\
+ECG heart rate, live board & 96--99 BPM, average 91--92 BPM\\
+ECG-referenced LMS (simulation) & SNR \SI{2.5}{dB} $\rightarrow$ \SI{5.1}{dB}\\
+Q-table memory & 120 bytes per agent\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Comparison of Phase 1 and Phase 2}
+\label{tab:compare}
+\small
+\begin{tabular}{@{}l L{4.0cm} L{5.6cm}@{}}
+\toprule
+Aspect & Phase 1 & Phase 2 (this work)\\
+\midrule
+Platform & MATLAB / Simulink & STM32F407 (Cortex-M4F, \SI{168}{MHz})\\
+Data source & Random QPSK symbols & Live heart sound (8-bit PCM over QPSK)\\
+Channel & 3-tap ISI + AWGN & 4-tap ISI + noise, two switchable channels\\
+RL controller & Q-learning, $6\times5$ table & Same, in C, real time; also for hum cancelling\\
+Result & Convergence $\approx$ 65 symbols, EVM 9.9\% & Live BER $1.0\times10^{-2}\rightarrow3.0\times10^{-6}$, MSE $<\SI{-10}{dB}$ in $\approx\SI{1}{s}$\\
+Biomedical DSP & -- & Butterworth BPF, autocorrelation BPM on both channels\\
+Visualisation & MATLAB plots & Serial Plotter, Web Serial dashboard with BER and eye diagrams\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+\pblchapter{Conclusion and Future Scope}{This chapter summarises the main findings of Phase~2 and outlines the work planned for the next phase.}
+
+\section{Conclusion}
+Phase~2 moved the Q-learning step-size controller of Phase~1 from simulation onto an STM32F407 digital stethoscope with ECG monitoring, where it runs in real time alongside heart-sound and ECG processing. Both channels are sampled at \SI{500}{Hz} by a hardware timer, filtered by a verified 20--\SI{100}{Hz} Butterworth band-pass filter and an RL-tuned mains-hum canceller, and give two independent heart-rate estimates, which agreed on the live board (95--100\,BPM from heart sounds and 96--99\,BPM from ECG). On a QPSK link that carries the live heart sound through a simulated ISI channel, the RL-LMS equalizer reduced the bit error rate from $1.0\times10^{-2}$ to $3.0\times10^{-6}$ using a Q-table of only 120 bytes. A dashboard shows both heart rates, the counted bit errors and the eye diagrams before and after equalization. It also showed that a low MSE can hide a wrong lock after a channel change, which retraining corrects. The blank COM5 port was traced to the board design and solved without extra hardware using native USB CDC. The channel is still simulated in firmware, and the prototype is an educational system, not a medical device.
+
+\section{Future Scope}
+\begin{itemize}
+  \item Send the QPSK stream over a physical wired or RF link instead of the simulated ISI channel.
+  \item Acquire the ADC through DMA and use CMSIS-DSP routines (\texttt{arm\_lms}, biquad) to reduce CPU load.
+  \item Port the calibration-mode NLMS acoustic equalizer to the board.
+  \item Detect a wrong lock after a channel change and retrain automatically.
+  \item Validate the BPM estimates against a reference pulse oximeter on several subjects.
+\end{itemize}
+
+% =====================================================================
+%  REFERENCES
+% =====================================================================
+\clearpage
+\renewcommand{\bibname}{References}
+\begin{thebibliography}{10}
+\addcontentsline{toc}{chapter}{References}
+\setlength{\itemsep}{4pt}
+\bibitem{le2026} Le \emph{et al.}, ``High-speed I/O equalizer optimization based on deep reinforcement learning,'' \emph{IEEE Transactions on Signal and Power Integrity}, 2026.
+\bibitem{choi2023} Choi \emph{et al.}, ``Deep reinforcement learning-based optimal and fast hybrid equalizer design method for high-bandwidth memory (HBM) module,'' \emph{IEEE Transactions on Components, Packaging and Manufacturing Technology}, 2023.
+\bibitem{benitzhak2026} Ben-Itzhak \emph{et al.}, ``RIS-enabled wireless channel equalization: Adaptive RIS equalizer and deep reinforcement learning,'' \emph{IEEE Open Journal of the Communications Society}, 2026.
+\bibitem{casebeer2022} Casebeer \emph{et al.}, ``Meta-AF: Meta-learning for adaptive filters,'' \emph{IEEE/ACM Transactions on Audio, Speech, and Language Processing}, 2022.
+\bibitem{haykin} S. Haykin, \emph{Adaptive Filter Theory}, 5th ed. Upper Saddle River, NJ, USA: Pearson, 2014.
+\bibitem{um1472} STMicroelectronics, ``UM1472: Discovery kit with STM32F407VG MCU,'' User manual.
+\bibitem{ad8232} Analog Devices, ``AD8232: Single-lead, heart rate monitor front end,'' Datasheet.
+\bibitem{max9814} Analog Devices (Maxim Integrated), ``MAX9814: Microphone amplifier with AGC and low-noise microphone bias,'' Datasheet.
+\bibitem{physionet} C. Liu \emph{et al.}, ``An open access database for the evaluation of heart sound algorithms,'' \emph{Physiological Measurement}, vol.~37, no.~12, pp.~2181--2213, 2016.
+\end{thebibliography}
+
+\end{document}
