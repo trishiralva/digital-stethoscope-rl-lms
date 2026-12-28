@@ -27,7 +27,7 @@ The board samples heart sound (MAX9814, PA0) and ECG (AD8232, PA1) at 500 Hz, fi
 | `dashboard` | Web dashboard (`index.html`) and how to run it |
 | `simulation` | Python LMS simulations and their plots |
 | `simulink` | MATLAB and Simulink model of the RL-LMS equalizer |
-| `docs` | Report, presentation, and posters in A4 and A3 (three-column, and RVCE format in `Poster_RVCE_Format_*`) |
+| `docs` | Report, presentation (27 slides, plus the 43-slide `Presentation_Detailed.pptx`), and posters in A4 and A3 (three-column, and RVCE format in `Poster_RVCE_Format_*`) |
 | `assets` | Schematic image, hardware photos, diagrams, screenshots, poster and report sources |
 | `media` | Demo video |
 | `DCS_Project_Source_Code.zip` | The `firmware`, `dashboard`, `simulation` and `simulink` folders in one download |
