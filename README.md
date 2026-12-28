@@ -20,10 +20,11 @@ The board samples heart sound (MAX9814, PA0) and ECG (AD8232, PA1) at 500 Hz, fi
 | `firmware/serial_tests` | Serial and USB CDC test sketches, and why COM5 stays blank |
 | `dashboard` | Web dashboard (`index.html`) and how to run it |
 | `simulation` | Python LMS simulations and their plots |
+| `simulink` | MATLAB and Simulink model of the RL-LMS equalizer |
 | `docs` | Report, presentation, A4 and A3 posters |
 | `assets` | Schematic image, hardware photos, diagrams, screenshots, poster and report sources |
 | `media` | Demo video |
-| `DCS_Project_Source_Code.zip` | The `firmware`, `dashboard` and `simulation` folders in one download |
+| `DCS_Project_Source_Code.zip` | The `firmware`, `dashboard`, `simulation` and `simulink` folders in one download |
 
 ## Quick start
 
